@@ -6036,6 +6036,985 @@
      "show": false
     }
    }
+  },
+  {
+   "id": 58,
+   "type": "row",
+   "collapsed": false,
+   "panels": [],
+   "title": "Shadow gamma (IV-adjusted) and SPX \u00b12% scenarios",
+   "gridPos": {
+    "x": 0,
+    "y": 229,
+    "w": 24,
+    "h": 1
+   },
+   "fieldConfig": {
+    "overrides": []
+   }
+  },
+  {
+   "id": 59,
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "gridPos": {
+    "x": 0,
+    "y": 230,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**Standard** greeks hold every option's IV fixed. **Shadow** greeks move IV with SPX along the skew path: \u0394IV = spot-vol beta \u00d7 move, the beta a 1-year regression of daily VIX changes on SPX returns (IV up as SPX falls). Delta and gamma are finite differences of the repriced book, so shadow values include vega \u00d7 dIV/dSPX and vanna. **Up gamma** averages now \u2192 +2%, **down gamma** \u22122% \u2192 now.\n\n\u26a0\ufe0f **Divergence:** a long-gamma book that is net **short vega** can lose on a sharp drop: the IV expansion costs more than gamma earns, so realized P&L parts from the constant-IV gamma model. The *Skew-IV gap* stat is that difference in $. Model limits: one parallel IV shift per underlying (no per-strike skew or term structure); VIX options left out, as in *Stress P&L*. Skew columns read N/A until the monitor has VIX history."
+   }
+  },
+  {
+   "id": 60,
+   "type": "stat",
+   "title": "Spot-vol beta (vol pts per +1% SPX)",
+   "description": "Slope of daily VIX changes on SPX returns over the last year; drives the skew path. Typically about -1.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 233,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "thetagang_spot_vol_beta",
+     "instant": true,
+     "range": false,
+     "legendFormat": "Spot-vol beta"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 2,
+     "noValue": "N/A (no VIX history yet)",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "justifyMode": "auto",
+    "wideLayout": true,
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 61,
+   "type": "stat",
+   "title": "Gamma now: standard vs shadow (\u0394 / SPX pt)",
+   "description": "Local gamma at today's SPX: constant IV vs IV on the skew path.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 233,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum(thetagang_scenario_risk{metric=\"gamma\",shock=\"now\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "Standard"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "B",
+     "expr": "sum(thetagang_scenario_risk{metric=\"gamma\",shock=\"now\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "Shadow"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 4,
+     "noValue": "N/A (no VIX history yet)",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 0
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "justifyMode": "auto",
+    "wideLayout": true,
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 62,
+   "type": "stat",
+   "title": "Up vs down gamma, shadow (\u0394 / SPX pt)",
+   "description": "Average gamma from now to +2% (up) and from -2% to now (down), IV on the skew path.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 233,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum(thetagang_scenario_risk{metric=\"gamma_path\",shock=\"up\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "Up"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "B",
+     "expr": "sum(thetagang_scenario_risk{metric=\"gamma_path\",shock=\"down\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "Down"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 4,
+     "noValue": "N/A (no VIX history yet)",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 0
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "justifyMode": "auto",
+    "wideLayout": true,
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 63,
+   "type": "stat",
+   "title": "Skew-IV gap: P&L shadow minus standard",
+   "description": "What moving IV along the skew adds to the constant-IV scenario P&L. Red on SPX -2%: the book loses more on a drop than its gamma suggests.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 233,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum(thetagang_scenario_risk{metric=\"pnl\",shock=\"down\",iv=\"skew\"}) - sum(thetagang_scenario_risk{metric=\"pnl\",shock=\"down\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "SPX \u22122%"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "B",
+     "expr": "sum(thetagang_scenario_risk{metric=\"pnl\",shock=\"up\",iv=\"skew\"}) - sum(thetagang_scenario_risk{metric=\"pnl\",shock=\"up\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "SPX +2%"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "decimals": 0,
+     "noValue": "N/A (no VIX history yet)",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 0
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "justifyMode": "auto",
+    "wideLayout": true,
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 64,
+   "type": "table",
+   "title": "Risk matrix: now and SPX \u00b12% (standard vs shadow IV)",
+   "description": "Book revalued at SPX now, +2% and -2% (beta-weighted, as Stress P&L). Standard: IV held. Shadow: IV moved along the skew path. Notes and row order come from thetagang_scenario_note.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 237,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"now\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "B",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"now\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "C",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"up\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "D",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"up\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "E",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"down\",iv=\"constant\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "F",
+     "expr": "sum by (metric) (thetagang_scenario_risk{shock=\"down\",iv=\"skew\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "G",
+     "expr": "sum by (metric, note) (thetagang_scenario_note)",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "metric",
+      "mode": "outer"
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #G"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Value #G": true,
+       "Time 1": true,
+       "Time 2": true,
+       "Time 3": true,
+       "Time 4": true,
+       "Time 5": true,
+       "Time 6": true,
+       "Time 7": true,
+       "Time": true
+      },
+      "indexByName": {
+       "metric": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6,
+       "note": 7
+      },
+      "renameByName": {
+       "metric": "Metric",
+       "note": "Notes",
+       "Value #A": "Current",
+       "Value #B": "Current (shadow)",
+       "Value #C": "SPX +2%",
+       "Value #D": "SPX +2% (shadow)",
+       "Value #E": "SPX \u22122%",
+       "Value #F": "SPX \u22122% (shadow)"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "N/A"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "align": "right",
+      "minWidth": 95
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Metric"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "spx_delta": {
+            "text": "SPX index delta (\u0394)",
+            "index": 0
+           },
+           "beta_delta_dollars": {
+            "text": "Beta delta $",
+            "index": 1
+           },
+           "gamma": {
+            "text": "Gamma (\u0394 / pt)",
+            "index": 2
+           },
+           "gamma_path": {
+            "text": "Gamma: now / up / down",
+            "index": 3
+           },
+           "vega": {
+            "text": "Vega $ / vol pt",
+            "index": 4
+           },
+           "iv": {
+            "text": "IV (vol pts)",
+            "index": 5
+           },
+           "pnl": {
+            "text": "Scenario P&L $",
+            "index": 6
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.align",
+        "value": "left"
+       },
+       {
+        "id": "custom.width",
+        "value": 175
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Notes"
+      },
+      "properties": [
+       {
+        "id": "custom.align",
+        "value": "left"
+       },
+       {
+        "id": "custom.minWidth",
+        "value": 330
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*shadow.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   }
+  },
+  {
+   "id": 65,
+   "type": "xychart",
+   "title": "Gamma across SPX \u22122% .. +2%: standard vs shadow",
+   "description": "Local gamma (SPX delta change per SPX point) at each SPX level, IV held vs moved along the skew path.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 247,
+    "w": 12,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum by (iv, spx) (thetagang_scenario_curve{metric=\"gamma\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "groupingToMatrix",
+     "options": {
+      "columnField": "iv",
+      "rowField": "spx",
+      "valueField": "Value"
+     }
+    },
+    {
+     "id": "convertFieldType",
+     "options": {
+      "conversions": [
+       {
+        "targetField": "spx\\iv",
+        "destinationType": "number"
+       }
+      ]
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "spx\\iv"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "spx\\iv": 0,
+       "constant": 1,
+       "skew": 2
+      },
+      "renameByName": {
+       "spx\\iv": "SPX",
+       "constant": "Standard (constant IV)",
+       "skew": "Shadow (skew IV)"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "show": "lines",
+      "lineWidth": 2,
+      "pointSize": {
+       "fixed": 5
+      },
+      "axisPlacement": "auto",
+      "axisLabel": "Gamma (\u0394 / pt)"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "SPX"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "SPX"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Standard (constant IV)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Shadow (skew IV)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "mapping": "auto",
+    "series": [
+     {
+      "x": {
+       "matcher": {
+        "id": "byName",
+        "options": "SPX"
+       }
+      }
+     }
+    ],
+    "legend": {
+     "showLegend": true,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 66,
+   "type": "xychart",
+   "title": "Scenario P&L across SPX \u22122% .. +2%: standard vs shadow",
+   "description": "Repriced P&L at each SPX level. The gap between the lines is the skew impact.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 247,
+    "w": 12,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "sum by (iv, spx) (thetagang_scenario_curve{metric=\"pnl\"})",
+     "instant": true,
+     "range": false,
+     "legendFormat": "",
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "groupingToMatrix",
+     "options": {
+      "columnField": "iv",
+      "rowField": "spx",
+      "valueField": "Value"
+     }
+    },
+    {
+     "id": "convertFieldType",
+     "options": {
+      "conversions": [
+       {
+        "targetField": "spx\\iv",
+        "destinationType": "number"
+       }
+      ]
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "spx\\iv"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "spx\\iv": 0,
+       "constant": 1,
+       "skew": 2
+      },
+      "renameByName": {
+       "spx\\iv": "SPX",
+       "constant": "Standard (constant IV)",
+       "skew": "Shadow (skew IV)"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "custom": {
+      "show": "lines",
+      "lineWidth": 2,
+      "pointSize": {
+       "fixed": 5
+      },
+      "axisPlacement": "auto",
+      "axisLabel": "P&L"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "SPX"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "SPX"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Standard (constant IV)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Shadow (skew IV)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "mapping": "auto",
+    "series": [
+     {
+      "x": {
+       "matcher": {
+        "id": "byName",
+        "options": "SPX"
+       }
+      }
+     }
+    ],
+    "legend": {
+     "showLegend": true,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
   }
  ],
  "editable": true,
