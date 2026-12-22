@@ -51,7 +51,7 @@ other alert stays silent without data.
 | `prometheus.yml` | the three scrape jobs above |
 | `grafana/dashboards/intraday/portfolio.json` | Grafana folder **Intraday**: *Intraday paper book* |
 | `grafana/dashboards/thetagang/thetagang.json` | Grafana folder **thetagang**: *thetagang* |
-| `grafana/provisioning/` | datasource, one dashboard provider per folder, 15 alert rules (6 intraday on the paper account, 9 thetagang on the live account), their New York-time windows, and `alerting/templates.yaml`: the Telegram message (project, title, summary, New York start time per alert) |
+| `grafana/provisioning/` | datasource, one dashboard provider per folder, 15 alert rules (6 intraday on the paper account, 9 thetagang on the live account), their New York-time windows, and `alerting/templates.yaml`: the Telegram message (a plain-English headline, explanation and New York start time for thetagang, one message per position for reviews; project, title and summary for the rest) |
 | `run.sh` | the launcher; renders the Telegram contact point from `.env` into a git-ignored file (mode 600) before Grafana starts, since Grafana rejects an env-substituted numeric chat id |
 | `test_config.py` | config checks: `python3 -m pytest` with any Python that has pytest |
 

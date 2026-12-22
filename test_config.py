@@ -106,6 +106,26 @@ def test_telegram_messages_use_the_readable_template(tmp_path):
     assert """message: '{{ template "telegram.readable" . }}'""" in out.read_text()
     assert [t["name"] for t in templates] == ["telegram.readable"]
     assert '{{ define "telegram.readable" -}}' in templates[0]["template"]
+    assert "parse_mode: HTML" in out.read_text()  # the template's <b>
+
+
+def test_thetagang_alerts_are_written_for_a_person():
+    template = _json(ALERTING / "templates.yaml")["templates"][0]["template"]
+    rules = [r for r in _rules() if r["labels"]["window"] == "thetagang"]
+    for rule in rules:
+        assert set(rule["annotations"]) == {"headline", "summary", "cleared"}, rule["title"]
+    for name in ("headline", "summary", "cleared"):  # escaped: Telegram rejects a message with a stray "<"
+        assert f'{{{{ template "telegram.escape" .Annotations.{name} }}}}' in template
+
+
+def test_each_position_review_is_its_own_telegram_message():
+    # Telegram messages stop at 4096 characters: 11 open reviews don't fit in one
+    routes = _json(ALERTING / "notifications.yaml")["policies"][0]["routes"]
+    (route,) = [r for r in routes if r["object_matchers"][0][2] == "thetagang"]
+    assert route["group_by"] == ["alertname", "strategy"]
+    (review,) = [r for r in _rules() if r["title"] == "thetagang PM review"]
+    assert review["data"][0]["model"]["expr"].startswith("max by (strategy, headline, message) (")
+    assert review["missing_series_evals_to_resolve"] == 1  # a changed number replaces the old text, not both
 
 
 def test_every_alert_says_which_account_it_is_about():
@@ -120,7 +140,7 @@ def test_every_alert_says_which_account_it_is_about():
 def test_alert_summaries_use_only_functions_grafana_has():
     # Grafana's annotation templates have no arithmetic: "mul" left the stress-loss summary unrendered (2026-11-01)
     for rule in _rules():
-        assert not re.search(r"\{\{[^}]*\b(mul|div|add|sub)\b", rule["annotations"]["summary"]), rule["title"]
+        assert not re.search(r"\{\{[^}]*\b(mul|div|add|sub)\b", " ".join(rule["annotations"].values())), rule["title"]
 
 
 @pytest.mark.parametrize("token, chat", [("not-a-token", "1"), ("123:abc", "@mychannel"), ("123:abc", "")])

@@ -321,7 +321,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "thetagang's portfolio monitor was running and stopped: the dashboard is not updating (cd ../thetagang/deploy && docker compose logs thetagang-monitor)."
+            "headline": "The portfolio monitor has stopped",
+            "summary": "It was running earlier and I can't reach it now, so the dashboard is frozen and you won't get position alerts.\n\nTo see what happened: cd ../thetagang/deploy && docker compose logs thetagang-monitor",
+            "cleared": "The portfolio monitor is running again."
           },
           "data": [
             {
@@ -370,7 +372,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "thetagang's trading strategy was running and stopped: nothing is rolled while it's down (cd ../thetagang/deploy && docker compose logs thetagang-nt)."
+            "headline": "The trading bot has stopped",
+            "summary": "It was running earlier and I can't reach it now. Nothing will be rolled or closed automatically until it's back.\n\nTo see what happened: cd ../thetagang/deploy && docker compose logs thetagang-nt",
+            "cleared": "The trading bot is running again."
           },
           "data": [
             {
@@ -419,7 +423,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "A recently active thetagang role has no healthy IB session (missing, disconnected, or wrong account/role): run ./run.sh health and inspect the service logs."
+            "headline": "The bot isn't properly connected to Interactive Brokers",
+            "summary": "The program is running, but its broker connection is missing, dropped, or on the wrong account. Prices, positions or trading may not be working.\n\nCheck that TWS is open and logged in, then run ./run.sh health in the monitoring folder to see which part is failing.",
+            "cleared": "The Interactive Brokers connection is healthy again."
           },
           "data": [
             {
@@ -468,7 +474,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "thetagang-nt hasn't refreshed for over 5 minutes (TWS disconnected or the node stuck)."
+            "headline": "I've lost track of the market",
+            "summary": "Prices and positions haven't updated for over 5 minutes, so don't rely on the dashboard right now.\n\nTWS has probably disconnected; check that it's running and logged in. If it is, the bot itself may be stuck.",
+            "cleared": "Prices and positions are updating again."
           },
           "data": [
             {
@@ -517,7 +525,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "{{ $values.A.Value }} position(s) have no greeks for 30 min: SPX delta is incomplete and new trades are blocked."
+            "headline": "Some positions are missing risk data",
+            "summary": "For the last 30 minutes I haven't been able to get greeks for some of your options ({{ $values.A.Value }} right now). The total market exposure on the dashboard is incomplete, and the bot won't open new trades until this is fixed.\n\nCheck that TWS is connected and receiving option market data.",
+            "cleared": "Risk data is back for all your positions."
           },
           "data": [
             {
@@ -566,7 +576,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "Beta delta $ has been outside the SPX delta neutral band for an hour with trading on: the hedge isn't happening (trades blocked or capped)."
+            "headline": "Your market exposure is outside its target range",
+            "summary": "It has been outside the range you set for an hour. Trading is on, so the bot should have hedged it by now; its trades are probably being blocked or capped.\n\nCheck the bot's log to see why, or adjust the hedge yourself.",
+            "cleared": "Your market exposure is back inside its target range."
           },
           "data": [
             {
@@ -615,7 +627,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "A -10% SPX move would change net liquidation by {{ humanizePercentage $values.A.Value }} (alert below -5%)."
+            "headline": "A market drop would hurt more than you want",
+            "summary": "If the S&P 500 fell 10%, I estimate your account would change by {{ humanizePercentage $values.A.Value }}. That's beyond the 5% loss that triggers this warning.\n\nConsider reducing risk or adding a hedge.",
+            "cleared": "The estimated loss from a 10% market drop is back within 5% of your account."
           },
           "data": [
             {
@@ -664,7 +678,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "thetagang-nt sent real order(s) in the last 10 min: see docker compose logs thetagang-nt."
+            "headline": "The bot just sent a real order",
+            "summary": "It sent at least one live order in the last 10 minutes. This is for your information; if you didn't expect it, check your orders in TWS.\n\nFor the details: cd ../thetagang/deploy && docker compose logs thetagang-nt",
+            "cleared": "No new live orders in the last 10 minutes."
           },
           "data": [
             {
@@ -713,7 +729,9 @@
             "account": "live"
           },
           "annotations": {
-            "summary": "{{ $labels.strategy }} ({{ $labels.structure }}, {{ $labels.manager }} manager): {{ $labels.outcome }}. {{ $labels.signals }}. Bot rules say: {{ $labels.bot }}. Open the Portfolio Manager to review."
+            "headline": "{{ if $labels.headline }}{{ $labels.headline }}{{ else }}{{ $labels.strategy }} needs a review{{ end }}",
+            "summary": "{{ if $labels.message }}{{ $labels.message }}\n\nDetails{{ else }}The details{{ end }} are in the Portfolio Manager dashboard.",
+            "cleared": "The alert for {{ $labels.strategy }} is no longer active. If you haven't acted on it yet, take a quick look at the dashboard."
           },
           "data": [
             {
@@ -725,7 +743,7 @@
               "datasourceUid": "prometheus",
               "model": {
                 "refId": "A",
-                "expr": "thetagang_pm_info{top=~\"P0|P1\", outcome!=\"REVIEW - data unreliable\"}",
+                "expr": "max by (strategy, headline, message) (thetagang_pm_info{top=~\"P0|P1\", outcome!=\"REVIEW - data unreliable\"})",
                 "instant": true
               }
             },
@@ -748,7 +766,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "missing_series_evals_to_resolve": 1
         }
       ]
     }

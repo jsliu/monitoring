@@ -195,7 +195,11 @@
           "active_time_intervals": [
             "thetagang"
           ],
-          "repeat_interval": "4h"
+          "repeat_interval": "4h",
+          "group_by": [
+            "alertname",
+            "strategy"
+          ]
         }
       ]
     }
