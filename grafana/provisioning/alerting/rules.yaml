@@ -729,9 +729,8 @@
             "account": "live"
           },
           "annotations": {
-            "headline": "{{ if $labels.headline }}{{ $labels.headline }}{{ else }}{{ $labels.strategy }} needs a review{{ end }}",
-            "summary": "{{ if $labels.message }}{{ $labels.message }}\n\nDetails{{ else }}The details{{ end }} are in the Portfolio Manager dashboard.",
-            "cleared": "The alert for {{ $labels.strategy }} is no longer active. If you haven't acted on it yet, take a quick look at the dashboard."
+            "headline": "{{ $labels.headline }}",
+            "summary": "{{ $labels.message }}\n\nDetails are in the Portfolio Manager dashboard."
           },
           "data": [
             {
@@ -743,7 +742,7 @@
               "datasourceUid": "prometheus",
               "model": {
                 "refId": "A",
-                "expr": "max by (strategy, headline, message) (thetagang_pm_info{top=~\"P0|P1\", outcome!=\"REVIEW - data unreliable\"})",
+                "expr": "max by (strategy, headline, message) (thetagang_pm_alert or (last_over_time(thetagang_pm_alert[15m]) unless on() thetagang_pm_alert))",
                 "instant": true
               }
             },

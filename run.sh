@@ -69,6 +69,17 @@ contactPoints:
           chatid: '${TELEGRAM_CHAT_ID}'
           message: '{{ template "telegram.readable" . }}'
           parse_mode: HTML
+  - orgId: 1
+    name: telegram reviews  # no resolve messages: the bot writes a review's all-clear itself
+    receivers:
+      - uid: telegram-reviews
+        type: telegram
+        disableResolveMessage: true
+        settings:
+          bottoken: '${TELEGRAM_BOT_TOKEN}'
+          chatid: '${TELEGRAM_CHAT_ID}'
+          message: '{{ template "telegram.readable" . }}'
+          parse_mode: HTML
 YAML
 )
     if cmp -s "$tmp" "$CONTACT_POINT"; then rm -f "$tmp"; return 1; fi  # unchanged

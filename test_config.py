@@ -106,26 +106,36 @@ def test_telegram_messages_use_the_readable_template(tmp_path):
     assert """message: '{{ template "telegram.readable" . }}'""" in out.read_text()
     assert [t["name"] for t in templates] == ["telegram.readable"]
     assert '{{ define "telegram.readable" -}}' in templates[0]["template"]
-    assert "parse_mode: HTML" in out.read_text()  # the template's <b>
+    assert out.read_text().count("parse_mode: HTML") == 2  # the template's <b>
+    # each new review text resolves the old one: a resolve message would send the same text twice
+    reviews = out.read_text().split("name: telegram reviews")[1]
+    assert "disableResolveMessage: true" in reviews
 
 
 def test_thetagang_alerts_are_written_for_a_person():
     template = _json(ALERTING / "templates.yaml")["templates"][0]["template"]
     rules = [r for r in _rules() if r["labels"]["window"] == "thetagang"]
     for rule in rules:
-        assert set(rule["annotations"]) == {"headline", "summary", "cleared"}, rule["title"]
+        cleared = set() if rule["title"] == "thetagang PM review" else {"cleared"}  # the bot writes that one
+        assert set(rule["annotations"]) == {"headline", "summary"} | cleared, rule["title"]
     for name in ("headline", "summary", "cleared"):  # escaped: Telegram rejects a message with a stray "<"
         assert f'{{{{ template "telegram.escape" .Annotations.{name} }}}}' in template
 
 
-def test_each_position_review_is_its_own_telegram_message():
-    # Telegram messages stop at 4096 characters: 11 open reviews don't fit in one
+def test_each_position_review_is_its_own_message_sent_only_when_its_text_changes():
+    # Telegram messages stop at 4096 characters: 11 open reviews don't fit in one. The bot changes the text for a
+    # new or worse reason and once a day (thetagang_nt/pm/core/alerts.py), so Grafana itself hardly ever repeats it.
     routes = _json(ALERTING / "notifications.yaml")["policies"][0]["routes"]
-    (route,) = [r for r in routes if r["object_matchers"][0][2] == "thetagang"]
-    assert route["group_by"] == ["alertname", "strategy"]
+    (parent,) = [r for r in routes if r["object_matchers"][0][2] == "thetagang"]
+    (route,) = parent["routes"]
     (review,) = [r for r in _rules() if r["title"] == "thetagang PM review"]
-    assert review["data"][0]["model"]["expr"].startswith("max by (strategy, headline, message) (")
-    assert review["missing_series_evals_to_resolve"] == 1  # a changed number replaces the old text, not both
+    assert route["receiver"] == "telegram reviews"
+    assert route["object_matchers"] == [["alertname", "=", review["title"]]]
+    assert route["group_by"] == ["alertname", "strategy"] and route["repeat_interval"] == "7d"
+    assert route["active_time_intervals"] == ["thetagang"]  # a nested route doesn't inherit it
+    expr = review["data"][0]["model"]["expr"]
+    assert expr.startswith("max by (strategy, headline, message) (thetagang_pm_alert or ")
+    assert review["missing_series_evals_to_resolve"] == 1  # a new text replaces the old one, not both
 
 
 def test_every_alert_says_which_account_it_is_about():
