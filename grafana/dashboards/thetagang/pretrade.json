@@ -974,6 +974,12 @@
    "type": "link",
    "url": "/d/thetagang",
    "icon": "dashboard"
+  },
+  {
+   "title": "Stock picks",
+   "type": "link",
+   "url": "/d/thetagang-picks",
+   "icon": "dashboard"
   }
  ]
 }

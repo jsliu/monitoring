@@ -7,3 +7,6 @@ grafana/provisioning/alerting/contact-point.yaml.tmp
 .DS_Store
 __pycache__/
 .pytest_cache/
+# the stock picks, rewritten every morning by ../factor_investment_seeded/live_wf.py
+grafana/dashboards/thetagang/picks.json
+grafana/dashboards/thetagang/picks.tmp
