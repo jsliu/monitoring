@@ -980,6 +980,12 @@
    "type": "link",
    "url": "/d/thetagang-picks",
    "icon": "dashboard"
+  },
+  {
+   "title": "Model diagnostics",
+   "type": "link",
+   "url": "/d/thetagang-diagnostics",
+   "icon": "dashboard"
   }
  ]
 }

@@ -26,7 +26,7 @@ def _rules():
 
 
 def test_every_provisioning_file_and_dashboard_parses_as_json():
-    files = [p for p in GRAFANA.rglob("*") if p.is_file() and p.name not in ("contact-point.yaml", "picks.json")]  # generated
+    files = [p for p in GRAFANA.rglob("*") if p.is_file() and p.name not in ("contact-point.yaml", "picks.json", "diagnostics.json")]  # generated
     assert len(files) == 10 and all(isinstance(_json(p), dict) for p in files)
 
 

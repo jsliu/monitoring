@@ -10,3 +10,6 @@ __pycache__/
 # the stock picks, rewritten every morning by ../factor_investment_seeded/live_wf.py
 grafana/dashboards/thetagang/picks.json
 grafana/dashboards/thetagang/picks.tmp
+# the latest diagnostic review, overwritten by ../factor_investment/scripts/run_diagnostics.py
+grafana/dashboards/thetagang/diagnostics.json
+grafana/dashboards/thetagang/diagnostics.tmp
