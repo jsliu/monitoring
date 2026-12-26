@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DASHBOARDS = sorted((ROOT / "grafana" / "dashboards" / "thetagang").glob("*.json"))
+DASHBOARDS = sorted((ROOT / "grafana" / "dashboards" / "options").glob("*.json"))
 PROMETHEUS = "http://127.0.0.1:9090"
 # Grafana's grid: h units are 38 * h - 8 px (30 px each, 8 px gaps). Measured on
 # the dashboard: the title and padding above the header take 39 px, the header

@@ -26,7 +26,7 @@ def _rules():
 
 
 def test_every_provisioning_file_and_dashboard_parses_as_json():
-    files = [p for p in GRAFANA.rglob("*") if p.is_file() and p.name not in ("contact-point.yaml", "picks.json", "diagnostics.json")]  # generated
+    files = [p for p in GRAFANA.rglob("*") if p.is_file() and p.name != "contact-point.yaml" and p.parent.name != "stocks"]  # generated
     assert len(files) == 10 and all(isinstance(_json(p), dict) for p in files)
 
 
@@ -34,9 +34,15 @@ def test_each_project_has_its_own_grafana_folder():
     providers = _json(GRAFANA / "provisioning" / "dashboards" / "dashboards.yaml")["providers"]
     folders = {p["folder"]: p["options"]["path"] for p in providers}
     assert folders == {"Intraday": "/var/lib/grafana/dashboards/intraday",
-                       "thetagang": "/var/lib/grafana/dashboards/thetagang"}
-    for path in folders.values():  # each folder's directory holds its dashboards, nothing else
-        assert list((GRAFANA / "dashboards" / Path(path).name).glob("*.json"))
+                       "thetagang": "/var/lib/grafana/dashboards/options",
+                       "Stocks": "/var/lib/grafana/dashboards/stocks"}
+    for name in ("intraday", "options"):  # the stock pages are generated, so a fresh clone has none
+        assert list((GRAFANA / "dashboards" / name).glob("*.json"))
+
+
+def test_the_old_picks_path_still_reaches_the_stocks_folder():
+    """The factor_investment live folder writes dashboards/thetagang/picks.json. Delete the link once it writes to stocks/."""
+    assert (GRAFANA / "dashboards" / "thetagang").resolve() == (GRAFANA / "dashboards" / "stocks").resolve()
 
 
 def test_every_alert_window_has_its_route_and_a_new_york_time_interval():
@@ -421,7 +427,7 @@ def test_the_intraday_daily_pnl_panel_shows_one_bar_per_new_york_close():
 
 
 def test_the_thetagang_tiles_show_the_latest_value_in_any_time_range():
-    dashboard = _json(GRAFANA / "dashboards" / "thetagang" / "thetagang.json")
+    dashboard = _json(GRAFANA / "dashboards" / "options" / "thetagang.json")
     tiles = [p for p in dashboard["panels"] if p["type"] in ("stat", "gauge")]
     assert len(tiles) == 24
     for p in tiles:  # an instant value, or a sparkline pinned to the last 24 h whatever range is picked
@@ -486,7 +492,7 @@ def test_thetagang_transforms_are_ones_grafana_knows():
     """Grafana silently skips an unknown transform id (configFromQuery is really configFromData)."""
     known = {"configFromData", "filterFieldsByName", "groupingToMatrix", "joinByField", "merge", "organize",
              "rowsToFields", "sortBy", "calculateField", "convertFieldType", "reduce", "seriesToRows", "labelsToFields"}
-    for path in (GRAFANA / "dashboards" / "thetagang").glob("*.json"):
+    for path in (GRAFANA / "dashboards" / "options").glob("*.json"):
         used = {t["id"] for p in _json(path)["panels"] for t in p.get("transformations", [])}
         assert used <= known, (path.name, used - known)
 
@@ -496,6 +502,6 @@ def test_thetagang_regexes_are_javascript():
     crashes the whole table (write /pattern/i instead)."""
     import re as _re
 
-    for path in (GRAFANA / "dashboards" / "thetagang").glob("*.json"):
+    for path in (GRAFANA / "dashboards" / "options").glob("*.json"):
         bad = _re.findall(r'"pattern": "([^"]*\(\?[imsx][^"]*)"', path.read_text())
         assert not bad, (path.name, bad)
